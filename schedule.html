@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<title>Team Schedule</title>
+<meta name="hz:slide-selector" content=".page" />
+<meta name="hz:canvas-width" content="794" />
+<meta name="hz:canvas-height" content="1123" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background:#e9edf3;
+    font-family:'Zen Maru Gothic', sans-serif;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:24px;
+    padding:24px 0;
+  }
+
+  :root {
+    --blue-deep:#0B3D91;
+    --blue:#1D63D8;
+    --blue-mid:#3E86F0;
+    --blue-light:#DCEAFB;
+    --blue-lighter:#EFF5FD;
+    --ink:#1B2430;
+    --gray:#6B7684;
+  }
+
+  .page {
+    position:relative;
+    width:794px;
+    height:1123px;
+    background:#FFFFFF;
+    overflow:hidden;
+    page-break-after:always;
+    break-after:page;
+  }
+  .page:last-child { page-break-after:auto; break-after:auto; }
+
+  @page {
+    size:794px 1123px;
+    margin:0;
+  }
+  @media print {
+    body { background:#FFFFFF; padding:0; gap:0; }
+  }
+
+  /* header */
+  .header {
+    position:absolute;
+    top:0; left:0; right:0;
+    height:150px;
+    background:linear-gradient(120deg, var(--blue-deep) 0%, var(--blue) 55%, var(--blue-mid) 100%);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 48px;
+  }
+  .header-titles { color:#FFFFFF; }
+  .team-name {
+    font-size:15px;
+    font-weight:700;
+    letter-spacing:3px;
+    opacity:0.85;
+  }
+  .page-title {
+    font-size:40px;
+    font-weight:900;
+    letter-spacing:2px;
+    margin-top:6px;
+  }
+  .page-sub {
+    font-size:14px;
+    font-weight:500;
+    opacity:0.85;
+    margin-top:4px;
+    letter-spacing:1px;
+  }
+  .logo-slot {
+    width:88px;
+    height:88px;
+    border-radius:16px;
+    background:rgba(255,255,255,0.14);
+    border:2px dashed rgba(255,255,255,0.55);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:rgba(255,255,255,0.75);
+    font-size:12px;
+    font-weight:700;
+    text-align:center;
+    line-height:1.4;
+    flex-shrink:0;
+  }
+
+  .page-number {
+    position:absolute;
+    bottom:28px;
+    right:48px;
+    font-size:12px;
+    font-weight:700;
+    color:var(--gray);
+    letter-spacing:2px;
+  }
+  .footer-bar {
+    position:absolute;
+    bottom:0; left:0; right:0;
+    height:10px;
+    background:linear-gradient(90deg, var(--blue-deep), var(--blue-mid));
+  }
+
+  /* member table page */
+  .content { position:absolute; top:198px; left:48px; right:48px; }
+
+  .section-label {
+    display:inline-block;
+    background:var(--blue-light);
+    color:var(--blue-deep);
+    font-size:13px;
+    font-weight:700;
+    letter-spacing:2px;
+    padding:6px 16px;
+    border-radius:999px;
+    margin-bottom:18px;
+  }
+
+  .role-table { width:100%; border-collapse:collapse; }
+  .role-table tr { border-bottom:1px solid #E4E9F1; }
+  .role-table tr:first-child { border-top:2px solid var(--blue-deep); }
+  .role-table td {
+    padding:26px 8px;
+    vertical-align:middle;
+  }
+  .role-cell {
+    width:220px;
+    display:flex;
+    align-items:center;
+    gap:14px;
+  }
+  .role-badge {
+    width:64px;
+    height:64px;
+    border-radius:14px;
+    background:var(--blue-deep);
+    color:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:15px;
+    font-weight:900;
+    letter-spacing:1px;
+    text-align:center;
+    line-height:1.2;
+    flex-shrink:0;
+  }
+  .role-name {
+    font-size:17px;
+    font-weight:700;
+    color:var(--ink);
+  }
+  .member-names {
+    font-size:22px;
+    font-weight:700;
+    color:var(--ink);
+    letter-spacing:0.5px;
+  }
+  .member-names .sep { color:var(--blue-mid); margin:0 10px; font-weight:500; }
+
+  .note-box {
+    margin-top:36px;
+    background:var(--blue-lighter);
+    border-left:5px solid var(--blue);
+    padding:20px 24px;
+    border-radius:0 12px 12px 0;
+    font-size:14px;
+    color:var(--gray);
+    line-height:1.8;
+  }
+  .note-box b { color:var(--blue-deep); }
+
+  /* schedule page */
+  .sched-date {
+    font-size:16px;
+    font-weight:700;
+    color:var(--blue-deep);
+    margin-bottom:14px;
+    letter-spacing:1px;
+  }
+  .sched-table { width:100%; border-collapse:collapse; }
+  .sched-table th {
+    background:var(--blue-deep);
+    color:#fff;
+    font-size:13px;
+    font-weight:700;
+    letter-spacing:2px;
+    padding:12px 16px;
+    text-align:left;
+  }
+  .sched-table th:first-child { border-radius:10px 0 0 0; }
+  .sched-table th:last-child { border-radius:0 10px 0 0; }
+  .sched-table td {
+    padding:16px;
+    font-size:14px;
+    color:var(--ink);
+    border-bottom:1px solid #E4E9F1;
+    vertical-align:top;
+  }
+  .sched-table tr:nth-child(even) td { background:var(--blue-lighter); }
+  .time-cell {
+    font-weight:900;
+    color:var(--blue-deep);
+    font-size:15px;
+    white-space:nowrap;
+    width:150px;
+  }
+  .game-tag {
+    display:inline-block;
+    background:var(--blue);
+    color:#fff;
+    font-size:11px;
+    font-weight:700;
+    padding:3px 10px;
+    border-radius:999px;
+    margin-bottom:6px;
+    letter-spacing:1px;
+  }
+  .sub-note { color:var(--gray); font-size:12px; margin-top:4px; }
+
+  .legend {
+    display:flex;
+    gap:24px;
+    margin-top:24px;
+    font-size:12px;
+    color:var(--gray);
+  }
+  .legend-item { display:flex; align-items:center; gap:8px; }
+  .legend-dot { width:10px; height:10px; border-radius:50%; background:var(--blue); }
+</style>
+</head>
+<body>
+
+<!-- PAGE 1: めちゃかめ -->
+<div class="page" data-canvas-width="794" data-canvas-height="1123">
+  <div class="header">
+    <div class="header-titles">
+      <div class="team-name">TEAM SCHEDULE</div>
+      <div class="page-title">めちゃかめ</div>
+      <div class="page-sub">MECHAKAME — MEMBER LIST</div>
+    </div>
+    <div class="logo-slot">TEAM<br>LOGO</div>
+  </div>
+
+  <div class="content">
+    <div class="section-label">出場メンバー</div>
+    <table class="role-table">
+      <tr>
+        <td style="width:240px;">
+          <div class="role-cell">
+            <div class="role-badge">カメレオン</div>
+            <div class="role-name">CHAMELEON</div>
+          </div>
+        </td>
+        <td><div class="member-names">全員</div></td>
+      </tr>
+      <tr>
+        <td style="width:240px;">
+          <div class="role-cell">
+            <div class="role-badge">鬼</div>
+            <div class="role-name">ONI</div>
+          </div>
+        </td>
+        <td><div class="member-names">がをぽ<span class="sep">/</span>鬼塚</div></td>
+      </tr>
+    </table>
+
+    <div class="note-box">
+      <b>Note</b>　めちゃかめはカメレオン役全員参加型。鬼役はがをぽ・鬼塚の2名で担当します。
+    </div>
+  </div>
+
+  <div class="page-number">01 / MECHAKAME</div>
+  <div class="footer-bar"></div>
+</div>
+
+<!-- PAGE 2: Valorant -->
+<div class="page" data-canvas-width="794" data-canvas-height="1123">
+  <div class="header">
+    <div class="header-titles">
+      <div class="team-name">TEAM SCHEDULE</div>
+      <div class="page-title">Valorant</div>
+      <div class="page-sub">VALORANT — MEMBER LIST</div>
+    </div>
+    <div class="logo-slot">TEAM<br>LOGO</div>
+  </div>
+
+  <div class="content">
+    <div class="section-label">出場メンバー</div>
+    <table class="role-table">
+      <tr>
+        <td style="width:240px;">
+          <div class="role-cell">
+            <div class="role-badge">コーチ</div>
+            <div class="role-name">COACH</div>
+          </div>
+        </td>
+        <td><div class="member-names">兎音奏多<span class="sep">/</span>田中なのか</div></td>
+      </tr>
+      <tr>
+        <td style="width:240px;">
+          <div class="role-cell">
+            <div class="role-badge">デュエリスト</div>
+            <div class="role-name">DUELIST</div>
+          </div>
+        </td>
+        <td><div class="member-names">ぱんちぇ<span class="sep">/</span>鷹</div></td>
+      </tr>
+      <tr>
+        <td style="width:240px;">
+          <div class="role-cell">
+            <div class="role-badge">センチネル</div>
+            <div class="role-name">SENTINEL</div>
+          </div>
+        </td>
+        <td><div class="member-names">たこまる</div></td>
+      </tr>
+      <tr>
+        <td style="width:240px;">
+          <div class="role-cell">
+            <div class="role-badge">イニシエータ</div>
+            <div class="role-name">INITIATOR</div>
+          </div>
+        </td>
+        <td><div class="member-names">のあのすけ</div></td>
+      </tr>
+      <tr>
+        <td style="width:240px;">
+          <div class="role-cell">
+            <div class="role-badge">モク</div>
+            <div class="role-name">MOK</div>
+          </div>
+        </td>
+        <td><div class="member-names">リオル</div></td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="page-number">02 / VALORANT</div>
+  <div class="footer-bar"></div>
+</div>
+
+<!-- PAGE 3: LOL -->
+<div class="page" data-canvas-width="794" data-canvas-height="1123">
+  <div class="header">
+    <div class="header-titles">
+      <div class="team-name">TEAM SCHEDULE</div>
+      <div class="page-title">LOL</div>
+      <div class="page-sub">LEAGUE OF LEGENDS — MEMBER LIST</div>
+    </div>
+    <div class="logo-slot">TEAM<br>LOGO</div>
+  </div>
+
+  <div class="content">
+    <div class="section-label">出場メンバー</div>
+    <table class="role-table">
+      <tr>
+        <td style="width:240px;">
+          <div class="role-cell">
+            <div class="role-badge">TOP</div>
+            <div class="role-name">TOP LANE</div>
+          </div>
+        </td>
+        <td><div class="member-names">びらん</div></td>
+      </tr>
+      <tr>
+        <td style="width:240px;">
+          <div class="role-cell">
+            <div class="role-badge">JG</div>
+            <div class="role-name">JUNGLE</div>
+          </div>
+        </td>
+        <td><div class="member-names">リオル</div></td>
+      </tr>
+      <tr>
+        <td style="width:240px;">
+          <div class="role-cell">
+            <div class="role-badge">MID</div>
+            <div class="role-name">MID LANE</div>
+          </div>
+        </td>
+        <td><div class="member-names">田中</div></td>
+      </tr>
+      <tr>
+        <td style="width:240px;">
+          <div class="role-cell">
+            <div class="role-badge">BOT</div>
+            <div class="role-name">BOTTOM LANE</div>
+          </div>
+        </td>
+        <td><div class="member-names">兎音奏多</div></td>
+      </tr>
+      <tr>
+        <td style="width:240px;">
+          <div class="role-cell">
+            <div class="role-badge">SUP</div>
+            <div class="role-name">SUPPORT</div>
+          </div>
+        </td>
+        <td><div class="member-names">レモン</div></td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="page-number">03 / LOL</div>
+  <div class="footer-bar"></div>
+</div>
+
+<!-- PAGE 4: Schedule -->
+<div class="page" data-canvas-width="794" data-canvas-height="1123">
+  <div class="header">
+    <div class="header-titles">
+      <div class="team-name">TEAM SCHEDULE</div>
+      <div class="page-title">練習スケジュール</div>
+      <div class="page-sub">PRACTICE SCHEDULE</div>
+    </div>
+    <div class="logo-slot">TEAM<br>LOGO</div>
+  </div>
+
+  <div class="content">
+    <div class="sched-date">07/19 (日)</div>
+    <table class="sched-table">
+      <tr>
+        <th style="width:150px;">TIME</th>
+        <th>内容</th>
+      </tr>
+      <tr>
+        <td class="time-cell">04:00 – 09:00</td>
+        <td>びらん：仕事</td>
+      </tr>
+      <tr>
+        <td class="time-cell">08:00 – 12:00</td>
+        <td>鷹：勉強</td>
+      </tr>
+      <tr>
+        <td class="time-cell">12:00 – 17:00</td>
+        <td>
+          <span class="game-tag">LOL</span><br>
+          チーム練習
+          <div class="sub-note">途中休憩あり／14:55〜15:05 おやつ休憩</div>
+        </td>
+      </tr>
+      <tr>
+        <td class="time-cell">17:00 – 20:00</td>
+        <td>晩ごはん・お風呂休憩</td>
+      </tr>
+      <tr>
+        <td class="time-cell">20:00 –</td>
+        <td>
+          <span class="game-tag">VALO</span><br>
+          チーム練習
+        </td>
+      </tr>
+      <tr>
+        <td class="time-cell">20:00 –</td>
+        <td>
+          VALOに参加しないメンバー：お店に立つ　または　フォールガイズ／めちゃかめ
+        </td>
+      </tr>
+    </table>
+
+    <div class="legend">
+      <div class="legend-item"><span class="legend-dot"></span>時間は変更になる場合があります</div>
+    </div>
+  </div>
+
+  <div class="page-number">04 / SCHEDULE</div>
+  <div class="footer-bar"></div>
+</div>
+
+</body>
+</html>
